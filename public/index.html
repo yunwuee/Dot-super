@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#ffffff">
+  <title>Dot-super</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+
+
+  <div class="app" id="app">
+    <div class="scrim" id="scrim"></div>
+    <aside class="sidebar" id="sidebar" aria-label="对话列表">
+      <div class="side-head">
+        <a class="brand" href="/" aria-label="Dot-super">
+          <img src="/favicon.svg" width="32" alt="">Dot-super
+        </a>
+        <div class="side-actions">
+          <button type="button" class="icon-btn" id="searchBtn" aria-label="搜索历史对话" title="搜索历史对话 (Ctrl+K)" aria-controls="historySearch" aria-expanded="false"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/></svg></button>
+          <button type="button" class="icon-btn" id="sidebarClose" aria-label="收起侧边栏" title="收起侧边栏"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65"><rect x="3" y="3.5" width="18" height="17" rx="4"/><path d="M10 4v16"/></svg></button>
+        </div>
+      </div>
+
+      <button type="button" class="new-agent-btn" id="newAgentBtn">
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17a9 9 0 1 1 3 3l-4 1zM8 12h8m-4-4v8"/></svg>
+        <span class="new-agent-label">开启新对话</span>
+
+      </button>
+
+      <div id="historySearch" hidden>
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/></svg>
+        <input type="search" id="historyQuery" maxlength="256" autocomplete="off" placeholder="搜索标题和消息" aria-label="搜索标题和消息">
+        <button type="button" id="endSearch" title="退出搜索" aria-label="退出搜索">×</button>
+      </div>
+      <div class="side-label" hidden>
+        <span id="historyLabel">搜索结果</span>
+        <span aria-live="polite" id="agentCount"></span>
+      </div>
+      <div id="batchBar" hidden>
+        <button id="toggleAll">全选</button><span id="pickedCount"></span>
+        <button id="deletePicked" class="danger">删除</button><button id="cancelBatch">取消</button>
+      </div>
+      <div class="agent-list" id="agentList" role="group" aria-label="历史对话"></div>
+      <div class="side-foot">
+        <button type="button" id="versionBtn" aria-haspopup="dialog" aria-label="版本与更新" title="版本与更新">
+          <img src="/favicon.svg" alt="" width="25"><span>Dot-super</span><span id="versionNumber"></span>
+        </button>
+        <button id="footMore" class="icon-btn" title="对话管理" aria-label="对话管理">•••</button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar" id="topbar">
+        <div class="topbar-left">
+          <button type="button" class="icon-btn mobile-menu" id="menuBtn" aria-expanded="false" aria-label="展开侧边栏" title="展开侧边栏" aria-controls="sidebar"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65"><rect x="3" y="3.5" width="18" height="17" rx="4"/><path d="M10 4v16"/></svg></button>
+          <div class="active-agent">
+            <h1 id="activeName">Dot-super</h1><button id="memoryBadge" hidden title="查看接续状态与任务进度"></button>
+          </div>
+        </div>
+
+        <div class="topbar-right" id="topbarControls">
+          <details class="more-menu" id="moreMenu">
+            <summary class="icon-btn more-trigger" aria-label="更多选项" title="更多">
+              <svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>
+            </summary>
+            <div class="more-panel">
+              <button type="button" class="menu-action" id="summaryBtn">查看任务记忆</button>
+              <button type="button" class="menu-action" id="renameBtn">重命名对话</button>
+              <button type="button" class="menu-action" id="exportBtn">导出对话记录</button>
+              <button type="button" class="menu-action danger" id="deleteBtn">删除对话</button>
+            </div>
+          </details>
+        </div>
+      </header>
+
+      <section class="thread" id="thread" aria-live="polite">
+        <div class="thread-inner" id="threadInner"></div>
+      </section>
+
+      <div class="jump-anchor">
+        <button id="jumpLatest" type="button" class="icon-btn" aria-label="回到最新消息" title="回到最新消息" hidden>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v15m-7-7 7 7 7-7"/></svg>
+        </button>
+      </div>
+      <div class="composer-wrap">
+        <div class="composer-inner">
+          <h2 class="welcome"><img alt="" src="/favicon.svg">欢迎回来，随时开始吧</h2>
+          <form class="composer" id="composer" autocomplete="off">
+            <div class="attach-strip" id="attachStrip" hidden></div>
+            <div class="composer-top">
+              <textarea aria-describedby="composerHint" id="input" rows="1" placeholder="给 Dot-super 发送消息" aria-label="给子代理发消息"></textarea>
+            </div>
+            <div class="composer-bottom">
+              <div class="composer-tools">
+                <label class="choice"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5M12 12v10"/></svg><select id="modelSelect" title="模型" aria-label="模型"></select></label>
+                <label class="choice"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="12" rx="11" ry="5" transform="rotate(45 12 12)"/><ellipse cx="12" cy="12" rx="11" ry="5" transform="rotate(-45 12 12)"/><circle cx="12" cy="12" r="1"/></svg><select id="effortSelect" title="思考等级" aria-label="思考等级"></select></label>
+                <label class="choice"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 10 5-10 5L2 8zM2 12l10 5 10-5M2 16l10 5 10-5"/></svg><select id="countSelect" title="并行子代理数量" aria-label="并行子代理数量"></select></label>
+              </div>
+              <button type="button" class="tool-btn" id="attachBtn" aria-label="添加图片" title="添加图片">
+                <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 11.5 12 20a6 6 0 0 1-8.5-8.5l8.75-8.75a4 4 0 0 1 5.66 5.66l-8.7 8.7a2 2 0 0 1-2.83-2.83l8.05-8.05"/></svg>
+              </button>
+              <span id="composerHint" hidden>Enter 发送，Shift+Enter 换行，可粘贴图片</span>
+              <button type="submit" class="send-btn" id="sendBtn" aria-label="发送" disabled>
+                <span id="sendLabel">发送</span>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M5 12h13M12 6l6 6-6 6"/>
+                </svg>
+              </button>
+            </div>
+          </form>
+          <div class="notice" id="notice" role="status"></div><div class="composer-error" id="composerError" role="alert" hidden></div>
+          <input type="file" id="fileInput" accept="image/*" multiple hidden>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="图片预览" hidden>
+    <button type="button" class="lightbox-close" id="lightboxClose" aria-label="关闭图片">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M6 6l12 12M18 6 6 18"/></svg>
+    </button>
+    <img id="lightboxImg" alt="">
+  </div>
+
+<div id="rowMenu" popover="auto" aria-label="对话操作">
+<button data-task="rename"><svg aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14 5l5 5M4 20l5-1L21 7a2 2 0 0 0-5-5L4 14zM13 21h8"/></svg><span>重命名</span></button>
+<button data-task="pin"><svg aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3l7 7-3 1-4 5v4L4 10h4l5-4zM9 15l-6 6"/></svg><span>置顶</span></button>
+<button data-task="share"><svg aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M13 8V3l9 8-9 8v-5Q6 14 2 20Q2 9 13 8Z"/></svg><span>分享</span></button>
+<button data-task="multi"><svg aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10 6h11M10 12h11M10 18h11M3 5h2v2H3zM3 11h2v2H3zM3 17h2v2H3z"/></svg><span>多选</span></button>
+<button data-task="delete"><svg aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7M14 10v7"/></svg><span>删除</span></button>
+</div><div id="historyToast" role="status" hidden></div>
+  <dialog id="summaryDialog" aria-labelledby="summaryTitle">
+    <form method="dialog"><h2 id="summaryTitle">任务记忆</h2><button class="icon-btn" aria-label="关闭"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></form>
+    <p>每轮更新，仅用于当前对话。接续状态来自 Dot 回报，摘要可能省略细节。</p>
+    <div id="summaryText"></div>
+  </dialog>
+  <aside id="releaseNotice" aria-label="版本提醒" hidden>
+    <button type="button" id="releaseOpen"><span id="releaseLabel"></span> <span aria-hidden="true">→</span></button>
+    <button type="button" id="releaseLater" aria-label="稍后提醒" title="稍后提醒">×</button>
+  </aside>
+  <dialog id="updatesDialog" aria-labelledby="updatesTitle">
+    <form method="dialog" class="updates-title">
+      <h2 id="updatesTitle">版本与更新</h2>
+      <button class="icon-btn" aria-label="关闭"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    </form>
+    <div class="version-info">
+      <img src="/favicon.svg" alt="" width="44">
+      <div><strong>Dot-super</strong><span id="currentVersion"></span></div>
+      <button id="manualCheck" type="button">检查更新</button>
+    </div>
+    <div class="release-detail">
+      <p id="checkStatus" role="status"></p>
+      <div id="checkTime"></div>
+      <div class="release-links">
+        <a target="_blank" rel="noreferrer noopener" id="releaseLink">查看发布记录 ↗</a>
+        <button id="skipVersion" type="button" hidden>跳过此版本</button>
+      </div>
+    </div>
+    <label class="auto-check">自动检查更新<input type="checkbox" role="switch" id="autoCheck"></label>
+    <p class="check-note">页面打开时，最多每 24 小时向 GitHub 匿名查询一次稳定版。不发送对话、图片或登录凭据，不自动安装。</p>
+  </dialog>
+  <script src="/updates.js" defer></script>
+  <script src="/context.js" defer></script>
+  <script src="/app.js" defer></script>
+</body>
+</html>
